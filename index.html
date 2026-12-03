@@ -1,0 +1,959 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="拍照调色" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2228%22%20fill%3D%22%230f172a%22/%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2264%22%20r%3D%2224%22%20fill%3D%22%233b82f6%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2264%22%20r%3D%2224%22%20fill%3D%22%2322c55e%22%20fill-opacity%3D%220.9%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2264%22%20r%3D%228%22%20fill%3D%22%23ffffff%22/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2228%22%20fill%3D%22%230f172a%22/%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2264%22%20r%3D%2224%22%20fill%3D%22%233b82f6%22/%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2264%22%20r%3D%2224%22%20fill%3D%22%2322c55e%22%20fill-opacity%3D%220.9%22/%3E%3Ccircle%20cx%3D%2264%22%20cy%3D%2264%22%20r%3D%228%22%20fill%3D%22%23ffffff%22/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json;utf8,%7B%22name%22%3A%20%22%E6%89%8B%E6%9C%BA%E6%8B%8D%E7%85%A7%E8%B0%83%E8%89%B2%E5%AF%B9%E6%AF%94%22%2C%20%22short_name%22%3A%20%22%E6%8B%8D%E7%85%A7%E8%B0%83%E8%89%B2%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%230f172a%22%2C%20%22theme_color%22%3A%20%22%230f172a%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/svg%2Bxml%3Butf8%2C%253Csvg%2520xmlns%253D%2522http%253A//www.w3.org/2000/svg%2522%2520viewBox%253D%25220%25200%2520128%2520128%2522%253E%253Crect%2520width%253D%2522128%2522%2520height%253D%2522128%2522%2520rx%253D%252228%2522%2520fill%253D%2522%25230f172a%2522/%253E%253Ccircle%2520cx%253D%252248%2522%2520cy%253D%252264%2522%2520r%253D%252224%2522%2520fill%253D%2522%25233b82f6%2522/%253E%253Ccircle%2520cx%253D%252280%2522%2520cy%253D%252264%2522%2520r%253D%252224%2522%2520fill%253D%2522%252322c55e%2522%2520fill-opacity%253D%25220.9%2522/%253E%253Ccircle%2520cx%253D%252264%2522%2520cy%253D%252264%2522%2520r%253D%25228%2522%2520fill%253D%2522%2523ffffff%2522/%253E%253C/svg%253E%22%2C%20%22sizes%22%3A%20%22192x192%22%2C%20%22type%22%3A%20%22image/svg%2Bxml%22%7D%5D%7D" />
+  <title>手机拍照调色对比工具</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* 摄像头取景区 */
+    .camera-box {
+      position: relative;
+      width: 100%;
+      height: 46vh;
+      min-height: 280px;
+      max-height: 440px;
+      background: #0f172a;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #videoPreview,
+    #photoPreview {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .camera-placeholder {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: #cbd5e1;
+      padding: 20px;
+      font-size: 14px;
+    }
+
+    .camera-placeholder p {
+      margin: 6px 0 14px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .camera-actions-inline {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* 取样瞄准环 */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .reticle {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .reticle:active {
+      cursor: grabbing;
+    }
+
+    .drag-tip {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.68);
+      color: #e2e8f0;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .name-tags-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .name-tag-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+
+    .reticle.left { left: 30%; }
+    .reticle.right { left: 70%; }
+    .reticle.center { left: 50%; }
+
+    .ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+    }
+
+    .ring-std { border: 3px solid #3b82f6; }
+    .ring-sample { border: 3px solid #22c55e; }
+    .ring-single { border: 3px solid #ffffff; }
+
+    .ring-tag {
+      margin-top: 8px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .tag-std { background: rgba(37, 99, 235, 0.9); }
+    .tag-sample { background: rgba(22, 163, 74, 0.9); }
+    .tag-single { background: rgba(15, 23, 42, 0.78); }
+
+    .cam-top-bar {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 4;
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: none;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* 主面板 */
+    .panel {
+      flex: 1;
+      padding: 14px 16px 32px;
+    }
+
+    .tabs {
+      display: flex;
+      background: #e5e7eb;
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #4b5563;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .std-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .std-row label {
+      font-size: 13px;
+      color: #374151;
+      white-space: nowrap;
+    }
+
+    .hex-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .color-picker-native {
+      width: 36px;
+      height: 36px;
+      border: none;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .std-name-badge {
+      font-size: 11px;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .pantone-search {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .pantone-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 0 2px;
+    }
+
+    .pantone-chip {
+      flex: 0 0 98px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      background: #fafafa;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .pantone-chip.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .chip-swatch {
+      width: 100%;
+      height: 36px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .chip-code {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chip-name {
+      display: block;
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 白平衡栏 */
+    .wb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .wb-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    .wb-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d1d5db;
+      flex-shrink: 0;
+    }
+
+    .wb-dot.on { background: var(--success); }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #374151;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary:active { background: var(--primary-hover); }
+
+    .btn-secondary {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .btn-secondary.solid {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* 对比结果卡片 */
+    .sim-header {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sim-label { font-size: 14px; color: #4b5563; }
+    .sim-value { font-size: 30px; font-weight: 700; color: var(--success); }
+    .de-tag { font-size: 12px; color: var(--muted); }
+
+    .swatches {
+      display: flex;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .swatch-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .swatch-block { height: 74px; width: 100%; }
+    .swatch-meta {
+      font-size: 12px;
+      color: #374151;
+      text-align: center;
+      padding: 7px 4px;
+      background: #fafafa;
+    }
+
+    .hint-box {
+      margin-top: 10px;
+      background: #f3f4f6;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      color: #374151;
+    }
+
+    .nearest-pantone {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #334155;
+    }
+
+    .np-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    /* 历史记录 */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 14px 2px 8px;
+    }
+
+    .history-title { font-size: 13px; font-weight: 600; color: #374151; }
+    .history-clear {
+      border: none;
+      background: none;
+      font-size: 12px;
+      color: var(--danger);
+      cursor: pointer;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .h-swatches {
+      display: flex;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .h-color { width: 22px; height: 36px; }
+    .h-info { flex: 1; min-width: 0; }
+    .h-top { display: flex; justify-content: space-between; align-items: center; }
+    .h-sim { font-size: 14px; font-weight: 600; color: var(--success); }
+    .h-time { font-size: 11px; color: #9ca3af; }
+    .h-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(17, 24, 39, 0.9);
+      color: #fff;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="toast" class="toast"></div>
+
+    <!-- 摄像头 / 图片取景区 -->
+    <div class="camera-box" id="cameraBox">
+      <video id="videoPreview" autoplay playsinline muted></video>
+      <img id="photoPreview" alt="拍照预览" />
+
+      <div class="cam-top-bar">
+        <button id="btnFlipCam" class="pill-btn hidden" type="button">切换前后镜头</button>
+        <button id="btnStartCam" class="pill-btn" type="button">开启实时镜头</button>
+        <button id="btnPickFile" class="pill-btn" type="button">拍照 / 选图</button>
+      </div>
+
+      <div class="camera-placeholder" id="camPlaceholder">
+        <div>点击下方按钮开启手机摄像头或拍照</div>
+        <p>本地打开若受限，可直接使用「系统相机拍照」</p>
+        <div class="camera-actions-inline">
+          <button id="btnPlaceholderCam" class="btn-secondary solid" type="button">开启实时摄像头</button>
+          <button id="btnPlaceholderFile" class="btn-secondary" type="button">系统相机拍照</button>
+        </div>
+      </div>
+
+      <!-- 双取样环 / 单取样环（支持拖动定位） -->
+      <div class="overlay hidden" id="dualOverlay">
+        <div class="reticle left" id="reticleStd">
+          <div class="ring ring-std"></div>
+          <div class="ring-tag tag-std">标记色</div>
+        </div>
+        <div class="reticle right" id="reticleSample">
+          <div class="ring ring-sample"></div>
+          <div class="ring-tag tag-sample">调好颜色</div>
+        </div>
+        <div class="drag-tip">拖动圆环可自由标记两种颜色位置</div>
+      </div>
+
+      <div class="overlay hidden" id="singleOverlay">
+        <div class="reticle center" id="reticleSingle">
+          <div class="ring ring-single"></div>
+          <div class="ring-tag tag-single">调好颜色</div>
+        </div>
+        <div class="drag-tip">拖动圆环对准调好颜色</div>
+      </div>
+    </div>
+
+    <!-- 隐藏文件选择器（兼容 iOS/Android 本地直接调系统相机） & Canvas -->
+    <input id="fileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+    <canvas id="sampleCanvas" class="hidden"></canvas>
+
+    <div class="panel">
+      <!-- 模式切换 -->
+      <div class="tabs">
+        <button id="tabDual" class="tab active" type="button">同框双取样（推荐）</button>
+        <button id="tabSingle" class="tab" type="button">潘通 / Hex 标准色</button>
+      </div>
+
+      <!-- 单点模式：Hex 与潘通色卡库 -->
+      <div id="singlePanel" class="card hidden">
+        <div class="std-row">
+          <label for="hexInput">标准色</label>
+          <input id="hexInput" class="hex-input" type="text" maxlength="7" value="#0F4C81" />
+          <span id="stdNameBadge" class="std-name-badge">19-4052 经典蓝</span>
+          <input id="nativePicker" class="color-picker-native" type="color" value="#0F4C81" />
+        </div>
+        <input id="pantoneSearch" class="pantone-search" type="text" placeholder="搜索潘通色号或中文名（如：19-4052 / 经典蓝）" />
+        <div id="pantoneList" class="pantone-scroll"></div>
+      </div>
+
+      <!-- 白平衡校准栏 -->
+      <div class="card wb-row">
+        <div class="wb-status">
+          <span id="wbDot" class="wb-dot"></span>
+          <span id="wbText">同框模式免校准（可选拍白纸还原色值）</span>
+        </div>
+        <div>
+          <button id="btnCalibrate" class="btn-sm" type="button">白纸校准</button>
+          <button id="btnResetWb" class="btn-sm hidden" type="button">重置</button>
+        </div>
+      </div>
+
+      <!-- 自定义标记名称 -->
+      <div class="name-tags-row">
+        <input id="stdMarkName" class="name-tag-input" type="text" maxlength="16" placeholder="标记色名称（如：标准色卡）" value="标记色" />
+        <input id="sampleMarkName" class="name-tag-input" type="text" maxlength="16" placeholder="调好色名称（如：试调1号）" value="调好颜色" />
+      </div>
+
+      <!-- 主操作按钮 -->
+      <button id="btnCompare" class="btn-primary" type="button">同框拍照对比</button>
+
+      <!-- 对比结果卡片 -->
+      <div id="resultCard" class="card hidden">
+        <div class="sim-header">
+          <span class="sim-label">颜色相似度</span>
+          <span id="resSim" class="sim-value">0%</span>
+          <span id="resDeltaE" class="de-tag">ΔE2000: 0</span>
+        </div>
+
+        <div class="swatches">
+          <div class="swatch-col">
+            <div id="swatchStd" class="swatch-block"></div>
+            <div id="labelStd" class="swatch-meta">标准色</div>
+          </div>
+          <div class="swatch-col">
+            <div id="swatchSample" class="swatch-block"></div>
+            <div id="labelSample" class="swatch-meta">调好色</div>
+          </div>
+        </div>
+
+        <div id="resHint" class="hint-box"></div>
+        <div id="resPantone" class="nearest-pantone">
+          <span id="npDot" class="np-dot"></span>
+          <span id="npText"></span>
+        </div>
+      </div>
+
+      <!-- 历史记录 -->
+      <div id="historySection" class="hidden">
+        <div class="history-header">
+          <span id="historyTitle" class="history-title">历史调色记录</span>
+          <button id="btnClearHistory" class="history-clear" type="button">清空记录</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== 1. 色彩转换与 CIEDE2000 算法 ======
+    function rgbToHex(r, g, b) {
+      const toHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`.toUpperCase();
+    }
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+    }
+
+    function rgbToLab(r, g, b) {
+      let sr = r / 255, sg = g / 255, sb = b / 255;
+      sr = sr > 0.04045 ? Math.pow((sr + 0.055) / 1.055, 2.4) : sr / 12.92;
+      sg = sg > 0.04045 ? Math.pow((sg + 0.055) / 1.055, 2.4) : sg / 12.92;
+      sb = sb > 0.04045 ? Math.pow((sb + 0.055) / 1.055, 2.4) : sb / 12.92;
+
+      const x = (sr * 0.4124564 + sg * 0.3575761 + sb * 0.1804375) * 100;
+      const y = (sr * 0.2126729 + sg * 0.7151522 + sb * 0.0721750) * 100;
+      const z = (sr * 0.0193339 + sg * 0.1191920 + sb * 0.9503041) * 100;
+
+      const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+      const fx = f(x / 95.047), fy = f(y / 100.000), fz = f(z / 108.883);
+      return { L: 116 * fy - 16, a: 500 * (fx - fy), b: 200 * (fy - fz) };
+    }
+
+    function deltaE2000(lab1, lab2) {
+      const rad = (d) => (d * Math.PI) / 180;
+      const deg = (r) => (r * 180) / Math.PI;
+      const { L: L1, a: a1, b: b1 } = lab1;
+      const { L: L2, a: a2, b: b2 } = lab2;
+
+      const C1 = Math.hypot(a1, b1), C2 = Math.hypot(a2, b2);
+      const Cbar = (C1 + C2) / 2;
+      const pow25_7 = 6103515625;
+      const Cbar7 = Math.pow(Cbar, 7);
+      const G = 0.5 * (1 - Math.sqrt(Cbar7 / (Cbar7 + pow25_7)));
+
+      const a1p = (1 + G) * a1, a2p = (1 + G) * a2;
+      const C1p = Math.hypot(a1p, b1), C2p = Math.hypot(a2p, b2);
+      const h1p = b1 === 0 && a1p === 0 ? 0 : (deg(Math.atan2(b1, a1p)) + 360) % 360;
+      const h2p = b2 === 0 && a2p === 0 ? 0 : (deg(Math.atan2(b2, a2p)) + 360) % 360;
+
+      const dLp = L2 - L1, dCp = C2p - C1p;
+      let dhp = 0;
+      if (C1p * C2p !== 0) {
+        if (Math.abs(h2p - h1p) <= 180) dhp = h2p - h1p;
+        else if (h2p - h1p > 180) dhp = h2p - h1p - 360;
+        else dhp = h2p - h1p + 360;
+      }
+      const dHp = 2 * Math.sqrt(C1p * C2p) * Math.sin(rad(dhp / 2));
+      const Lbarp = (L1 + L2) / 2, Cbarp = (C1p + C2p) / 2;
+
+      let Hbarp = h1p + h2p;
+      if (C1p * C2p !== 0) {
+        if (Math.abs(h1p - h2p) <= 180) Hbarp = (h1p + h2p) / 2;
+        else if (h1p + h2p < 360) Hbarp = (h1p + h2p + 360) / 2;
+        else Hbarp = (h1p + h2p - 360) / 2;
+      }
+
+      const T =
+        1 -
+        0.17 * Math.cos(rad(Hbarp - 30)) +
+        0.24 * Math.cos(rad(2 * Hbarp)) +
+        0.32 * Math.cos(rad(3 * Hbarp + 6)) -
+        0.20 * Math.cos(rad(4 * Hbarp - 63));
+      const dTheta = 30 * Math.exp(-Math.pow((Hbarp - 275) / 25, 2));
+      const Cbarp7 = Math.pow(Cbarp, 7);
+      const RC = 2 * Math.sqrt(Cbarp7 / (Cbarp7 + pow25_7));
+      const Lbarp50_2 = Math.pow(Lbarp - 50, 2);
+      const SL = 1 + (0.015 * Lbarp50_2) / Math.sqrt(20 + Lbarp50_2);
+      const SC = 1 + 0.045 * Cbarp;
+      const SH = 1 + 0.015 * Cbarp * T;
+      const RT = -Math.sin(rad(2 * dTheta)) * RC;
+
+      return Math.sqrt(
+        Math.pow(dLp / SL, 2) +
+        Math.pow(dCp / SC, 2) +
+        Math.pow(dHp / SH, 2) +
+        RT * (dCp / SC) * (dHp / SH)
+      );
+    }
+
+    function compareColors(stdRgb, sampleRgb, k = 28) {
+      const lab1 = rgbToLab(stdRgb.r, stdRgb.g, stdRgb.b);
+      const lab2 = rgbToLab(sampleRgb.r, sampleRgb.g, sampleRgb.b);
+      const dE = deltaE2000(lab1, lab2);
+      const similarity = Math.max(0, Math.min(100, 100 * Math.exp(-dE / k)));
+
+      const hints = [];
+      const dL = lab2.L - lab1.L, da = lab2.a - lab1.a, db = lab2.b - lab1.b;
+      if (Math.abs(dL) > 3) hints.push(dL > 0 ? '偏亮（可加深/减白）' : '偏暗（可加白提亮）');
+      if (Math.abs(da) > 3) hints.push(da > 0 ? '偏红（可补绿或减红）' : '偏绿（可补红）');
+      if (Math.abs(db) > 3) hints.push(db > 0 ? '偏黄（可补蓝或减黄）' : '偏蓝（可补黄）');
+
+      return {
+        deltaE: Number(dE.toFixed(2)),
+        similarity: Number(similarity.toFixed(1)),
+        stdHex: rgbToHex(stdRgb.r, stdRgb.g, stdRgb.b),
+        sampleHex: rgbToHex(sampleRgb.r, sampleRgb.g, sampleRgb.b),
+        hintText: hints.length ? hints.join('、') : '色相与明度已非常接近'
+      };
+    }
+
+    // ====== 2. 潘通色卡库 ======
+    const PANTONE_COLORS = [
+      { code: '17-1230 TCX', name: '摩卡慕斯 Mocha Mousse', hex: '#A47864' },
+      { code: '13-1023 TCX', name: '柔和桃 Peach Fuzz', hex: '#FFBE98' },
+      { code: '18-1750 TCX', name: '非凡洋红 Viva Magenta', hex: '#BB2649' },
+      { code: '17-3938 TCX', name: '长春花蓝 Very Peri', hex: '#6667AB' },
+      { code: '17-5104 TCX', name: '极致灰 Ultimate Gray', hex: '#939597' },
+      { code: '13-0647 TCX', name: '亮丽黄 Illuminating', hex: '#F5DF4D' },
+      { code: '19-4052 TCX', name: '经典蓝 Classic Blue', hex: '#0F4C81' },
+      { code: '16-1546 TCX', name: '活珊瑚橘 Living Coral', hex: '#FF6F61' },
+      { code: '18-3838 TCX', name: '紫外光 Ultra Violet', hex: '#5F4B8B' },
+      { code: '15-0343 TCX', name: '草木绿 Greenery', hex: '#88B04B' },
+      { code: '13-1520 TCX', name: '粉晶 Rose Quartz', hex: '#F7CAC9' },
+      { code: '15-3919 TCX', name: '宁静蓝 Serenity', hex: '#92A8D1' },
+      { code: '18-1664 TCX', name: '正红 Fiery Red', hex: '#D01C1F' },
+      { code: '19-0303 TCX', name: '墨黑 Jet Black', hex: '#2B2B2B' },
+      { code: '11-0601 TCX', name: '亮白 Bright White', hex: '#F4F5F0' },
+      { code: '14-4811 TCX', name: '水绿 Aqua Sky', hex: '#7BC4C4' },
+      { code: '17-1456 TCX', name: '探戈橘 Tangerine Tango', hex: '#DD4124' },
+      { code: '19-4150 TCX', name: '公主蓝 Princess Blue', hex: '#00539C' },
+      { code: '15-1247 TCX', name: '杏橘 Apricot', hex: '#E58F65' },
+      { code: '16-5938 TCX', name: '薄荷绿 Mint', hex: '#00A170' }
+    ];
+
+    const PANTONE_LAB = PANTONE_COLORS.map((c) => {
+      const rgb = hexToRgb(c.hex);
+      return { ...c, lab: rgbToLab(rgb.r, rgb.g, rgb.b) };
+    });
+
+    function findNearestPantone(rgb) {
+      const target = rgbToLab(rgb.r, rgb.g, rgb.b);
+      let best = PANTONE_LAB[0], minDE = Infinity;
+      for (const item of PANTONE_LAB) {
+        const dE = deltaE2000(target, item.lab);
+        if (dE < minDE) { minDE = dE; best = item; }
+      }
+      const sim = Math.max(0, Math.min(100, 100 * Math.exp(-minDE / 28)));
+      return { code: best.code, name: best.name, hex: best.hex, similarity: Number(sim.toFixed(1)) };
+    }
+
+    // ====== 3. 页面状态与 DOM 引用 ======
+    const HISTORY_KEY = 'h5_color_match_history';
+    let state = {
+      mode: 'dual',
+      stdHex: '#0F4C81',
+      stdName: '19-4052 经典蓝',
+      wbGain: null,
+      stream: null,
+      facingMode: 'environment',
+      sourceType: 'none', // 'video' | 'image' | 'none'
+      stdPos: { rx: 0.3, ry: 0.5 },
+      samplePos: { rx: 0.7, ry: 0.5 },
+      singlePos: { rx: 0.5, ry: 0.5 },
+      pendingAction: 'compare', // 'compare' | 'calibrate'
+      clearConfirmTimer: null,
+      historyList: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const videoEl = $('videoPreview');
+    const photoEl = $('photoPreview');
+    const canvasEl = $('sampleCanvas');
+    const fileInput = $('fileInput');
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        state.historyList = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        state.historyList = [];
+      }
+      renderHistory();
+    }
+
+    function saveHistory(result) {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const timeText = `${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const stdPrefix = state.mode === 'single' && state.stdName ? state.stdName : result.stdMarkLabel;
+      const record = {
+        id: Date.now(),
+        timeText,
+        stdLabel: `${stdPrefix} (${result.stdHex})`,
+        sampleLabel: `${result.sampleMarkLabel} (${result.sampleHex})`,
+        ...result
+      };
+      state.historyList = [record, ...state.historyList].slice(0, 30);
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(state.historyList));
+      } catch (e) {}
+      renderHistory();
+    }
+
+    // ====== 4. 摄像头与拍照取样（支持自动开启实时流 + 降级系统相机） ======
+    async function startLiveCamera(silent = false) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (!silent) showToast('当前环境不支持实时镜头，请点击「拍照 / 选图」');
+        return false;
+      }
+      try {
+        if (state.stream) {
+          state.stream.getTracks().forEach((t) => t.stop());
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        state.stream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+        videoEl.style.display = 'block';
+        photoEl.style.display = 'none';
+        $('camPlaceholder').classList.add('hidden');
+        $('btnFlipCam').classList.remove('hidden');
+        state.sourceType = 'video';
+        updateOverlayVisibility();
+        return true;
+      } catch (err) {
+        if (!silent) {
+          showToast('未获取到摄像头权限，可改用「系统相机拍照」');
+        }
+        return false;
+      }
+    }
+
+    function triggerFileCamera(action) {
+      state.pendingAction = action;
+      fileInput.value = '';
+      fileInput.click();
+    }
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      photoEl.onload = () => {
+        if (state.stream) {
+          state.stream.getTracks().forEach((t) => t.stop());
+          state.stream = null;
+        }
+        videoEl.style.display = 'none';
+        photoEl.style.display = 'block';
+        $('camPlaceholder').classList.add('hidden');
+        $('btnFlipCam').classList.add('hidden');
+        state.sourceType = 'image';
+        updateOverlayVisibility();
+        processCurrentFrame(state.pendingAction);
+        URL.revokeObjectURL(url);
+      };
+      photoEl.src = url;
+    });
+
+    function samplePointsFromActiveSource(points) {
+      const box = $('cameraBox').getBoundingClientRect();
+      const ctx = canvasEl.getContext('2d');
+      let srcW = 0, srcH = 0, drawSource = null;
+
+      if (state.sourceType === 'video' && videoEl.videoWidth) {
+        srcW = videoEl.videoWidth;
+        srcH = videoEl.videoHeight;
+        drawSource = videoEl;
+      } else if (state.sourceType === 'image' && photoEl.naturalWidth) {
+        srcW = photoEl.naturalWidth;
+        srcH = photoEl.naturalHeight;
+        drawSource = photoEl;
+      } else {
+        return null;
+      }
+
+      const targetW = 400;
+      const targetH = Math.round((400 * srcH) / srcW);
+      canvasEl.width = targetW;
+      canvasEl.height = targetH;
+      ctx.drawImage(drawSource, 0, 0, targetW, targetH);
+
+      // 计算 object-fit: cover 裁剪映射
+      const boxRatio = box.width / box.height;
+      const imgRatio = targetW / targetH;
+      let scale, offsetX = 0, offsetY = 0;
+      if (
