@@ -1,12 +1,24 @@
+<!--
+================================================================================
+  系统名称：买边油，找管富彬，微信guanfb - 奢牌皮边油专属调色终端
+  版权声明：版权归管富彬所有，禁止随意搬运和盗用
+  商务合作：微信 guanfb
+================================================================================
+-->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="author" content="管富彬 (微信: guanfb)">
+    <meta name="copyright" content="版权归管富彬所有，禁止随意搬运和盗用">
     <title>买边油，找管富彬，微信guanfb - 奢牌皮边油专属调色终端</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
     <style>
+        /* ==========================================================================
+         * 样式表版权声明：版权归管富彬所有，禁止随意搬运和盗用
+         * ========================================================================== */
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
@@ -169,6 +181,7 @@
             <div class="text-center text-[11px] text-slate-400 pb-1">
                 <span>支持 Hermès · Louis Vuitton · Gucci 全系边油对色</span>
                 <div class="text-amber-400/90 font-medium mt-0.5">采购高定皮边油/色浆 · 联系管富彬微信：guanfb</div>
+                <div class="text-[10px] text-slate-500 mt-1">© 版权归管富彬所有 · 禁止随意搬运和盗用</div>
             </div>
         </div>
 
@@ -356,6 +369,11 @@
                     锁定皮样
                 </button>
             </div>
+
+            <!-- 底部低调版权归属标识 -->
+            <div class="text-center text-[10px] text-cyan-100/60 mt-1 tracking-wider">
+                © 版权归管富彬所有 · 禁止随意搬运和盗用
+            </div>
         </div>
 
         <!-- ===================================================================== -->
@@ -463,12 +481,15 @@
 
     <script>
         /**
-         * 买边油，找管富彬，微信guanfb - 奢牌皮边油智能调色终端核心引擎
+         * ============================================================================
+         * 版权声明：版权归管富彬所有，禁止随意搬运和盗用
+         * 系统名称：买边油，找管富彬，微信guanfb - 奢牌皮边油智能调色终端核心引擎
          * 包含：
          * 1. gfb001 ~ gfb100 授权工号与 gfbby001 ~ gfbby100 密钥验证及会话保持
          * 2. Hermès 爱马仕 / Louis Vuitton 路易威登 / Gucci 古驰 三大奢牌官方色系与色号数据库
          * 3. 多源图像采集（奢牌模拟工作台 / WebRTC 摄像头 / 本地图片上传）
          * 4. CIELAB 色彩空间转换、CIEDE2000 (ΔE00) 色差计算与工业色浆配方推导
+         * ============================================================================
          */
 
         // ==================== 1. 奢牌皮革色系及官方色号数据库 ====================
